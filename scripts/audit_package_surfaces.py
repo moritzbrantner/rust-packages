@@ -781,7 +781,8 @@ def quoted_values(text: str) -> list[str]:
 
 def compact_process_output(completed: subprocess.CompletedProcess[str]) -> str:
     output = f"{completed.stdout}\n{completed.stderr}".strip()
-    return " ".join(output.split())[:600]
+    # Cargo prints its own warnings first; keep the tail, where the program's output is.
+    return " ".join(output.split())[-600:]
 
 
 def tick(value: str) -> str:
