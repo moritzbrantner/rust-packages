@@ -2173,8 +2173,14 @@ fn analyze_transcript_text(
         });
     }
 
-    let mut builder = text_core::TextPipeline::builder().analyzer(TranscriptHeuristicAnalyzer);
-    if let Some(command) = &args.text_command {
+    // The published text crates still use media-core 0.1 types while visual-analysis
+    // uses 0.2, so the text model runs beside the heuristic text pipeline rather than
+    // inside it; reports keep the per-segment heuristic-then-model event order.
+    let mut pipeline = text_core::TextPipeline::builder()
+        .analyzer(TranscriptHeuristicAnalyzer)
+        .build()
+        .map_err(text_error)?;
+    let mut model = args.text_command.as_ref().map(|command| {
         let backend = ExternalCommandModel::new(
             command,
             downloaded_external_model(
@@ -2183,12 +2189,10 @@ fn analyze_transcript_text(
             ),
         )
         .args(args.text_args.clone());
-        builder = builder.analyzer(TranscriptModelAnalyzer(ModelTextAnalyzer::new(
-            "transcript_text_model",
-            backend,
-        )));
-    }
-    let mut pipeline = builder.build()?;
+        ModelTextAnalyzer::new("transcript_text_model", backend)
+    });
+    let mut events = Vec::new();
+    let mut heuristic_events = 0;
 
     for segment in &transcription.segments {
         let owned = segment_to_owned_text_segment(&TranscriptSegment {
@@ -2207,14 +2211,28 @@ fn analyze_transcript_text(
             DataRecord::text_segment("transcript", &segment_ref),
             data_buckets,
         )?;
-        pipeline.process_segment(owned)?;
+        let model_events = match &mut model {
+            Some(model) => model.analyze_segment(&segment_ref)?,
+            None => Vec::new(),
+        };
+        let analysis = pipeline.process_segment(owned).map_err(text_error)?;
+        heuristic_events += analysis.events.len();
+        events.extend(analysis.events.iter().map(text_event_report));
+        events.extend(model_events.iter().map(event_report));
     }
 
-    let result = pipeline.finish_analysis()?;
+    // finish_analysis returns every heuristic event; only those after the
+    // per-segment ones are new (analyzer flushes).
+    let result = pipeline.finish_analysis().map_err(text_error)?;
+    events.extend(
+        result.events[heuristic_events..]
+            .iter()
+            .map(text_event_report),
+    );
     Ok(TextReport {
         status: "completed".to_string(),
         segments_processed: result.segments_processed,
-        events: result.events.iter().map(event_report).collect(),
+        events,
         message: None,
     })
 }
@@ -2368,22 +2386,21 @@ fn display_path(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
-/// Runs a visual-analysis text model inside a `text_core` pipeline. The adapter is
-/// consumer-owned: visual-analysis no longer implements the NLP analyzer trait.
-struct TranscriptModelAnalyzer<B>(ModelTextAnalyzer<B>);
-
-impl<B: video_analysis_recognition::TextModelBackend> text_core::TextAnalyzer
-    for TranscriptModelAnalyzer<B>
-{
-    fn name(&self) -> &str {
-        "transcript_text_model"
+/// Text-pipeline events use the published text crates' media-core 0.1 types.
+fn text_event_report(event: &text_core::AnalysisEvent) -> EventReport {
+    EventReport {
+        timestamp_seconds: event.timestamp.map(|timestamp| timestamp.seconds()),
+        analyzer: event.analyzer.clone(),
+        label: event.label.clone(),
+        score: event.score,
     }
+}
 
-    fn process_segment(
-        &mut self,
-        segment: &text_core::TextSegment<'_>,
-    ) -> Result<Vec<video_analysis_core::AnalysisEvent>> {
-        self.0.analyze_segment(segment)
+fn text_error(error: text_core::DetectError) -> DetectError {
+    match error {
+        text_core::DetectError::InvalidArgument(message) => DetectError::InvalidArgument(message),
+        text_core::DetectError::Io(error) => DetectError::Io(error),
+        other => DetectError::Source(other.to_string()),
     }
 }
 
