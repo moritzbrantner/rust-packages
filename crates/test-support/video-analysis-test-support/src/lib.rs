@@ -361,16 +361,22 @@ fn set_pixel(frame: &mut OwnedVideoFrame, x: u32, y: u32, rgb: [u8; 3]) {
     frame.data[offset..offset + 3].copy_from_slice(&rgb);
 }
 
+/// Text segments come from the published text crates, which still carry
+/// media-core 0.1 timestamps; visual-analysis frames use 0.2.
+fn text_timestamp(seconds: i64) -> text_core::Timestamp {
+    text_core::Timestamp::new(seconds, text_core::Timebase::new(1, 1))
+}
+
 /// Returns owned text segment.
 pub fn owned_text_segment(index: u64, text: impl Into<String>) -> OwnedTextSegment {
-    OwnedTextSegment::new(index, text).timestamp(timestamp(index as i64))
+    OwnedTextSegment::new(index, text).timestamp(text_timestamp(index as i64))
 }
 
 /// Returns text segment.
 pub fn text_segment(index: u64, text: &str) -> TextSegment<'_> {
     TextSegment {
         segment_index: index,
-        timestamp: Some(timestamp(index as i64)),
+        timestamp: Some(text_timestamp(index as i64)),
         text,
         language: Some("en"),
         is_final: true,
