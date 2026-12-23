@@ -74,7 +74,7 @@ checks, packages, and versions. Caller flags cannot self-assert those values.
 The scoped release PR contains only version bumps, changelog/release notes,
 Cargo-produced lockfile changes, metadata, and the exact manifest. Required
 local checks, reviews, and threads must be satisfied before ordinary merge.
-Hosted workflow state is informational only. Administrator bypass is forbidden.
+The hosted `merge-ready` check must pass as well. Administrator bypass is forbidden.
 
 For each package, select the deterministic subset of:
 

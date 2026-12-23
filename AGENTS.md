@@ -145,8 +145,8 @@ Use `scripts/check.sh` before full release-oriented handoff or when the task
 needs external-tool coverage.
 
 For big changes, run `scripts/check-preflight.sh` and store exact-head local
-verification evidence before handoff. GitHub Actions state is informational and
-is not a readiness gate.
+verification evidence before handoff. The hosted `merge-ready` check must pass
+before merge.
 
 Benchmark checks belong to `bun run bench`, `performance-ci`, or explicit
 benchmark commands. Do not add benchmarks to the default fast local gate unless

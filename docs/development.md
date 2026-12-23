@@ -71,18 +71,16 @@ scripts/check.sh
 
 ## Pull-request CI
 
-When available, `workspace-ci` runs a lightweight planner and repository sanity
-gate as optional hosted information. Exact-head local verification from a clean
-isolated worktree is the authoritative pull-request gate; hosted execution is
-not required for readiness or merge.
+`workspace-ci` runs a lightweight planner and repository sanity gate. The `main`
+ruleset requires its `merge-ready` check, so it must pass before merge.
 The planner classifies the exact pull-request diff and selects only the affected
 Rust, frontend, WASM, Storybook, browser, architecture, or full-workspace jobs.
 Changed Rust crates include their workspace reverse-dependency closure. Root
 manifests, broad lockfiles, ownership maps, and release-plan inputs select the
-full workspace. A final always-running `ci-gate` summarizes the optional hosted
+full workspace. A final always-running `ci-gate` summarizes the hosted
 jobs: it accepts legitimately unselected jobs but fails closed when a selected
-hosted job is skipped, cancelled, or unsuccessful. It is not a branch-protection
-or merge prerequisite. Add the `full-ci` label when an ordinary hosted run needs
+hosted job is skipped, cancelled, or unsuccessful. On pull requests it reports as
+`merge-ready`. Add the `full-ci` label when an ordinary hosted run needs
 the broad path.
 
 New commits cancel obsolete ordinary pull-request runs. Release, publication,
