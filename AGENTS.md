@@ -7,7 +7,7 @@ Rust-first multimodal analysis workspace (video, audio, image, text, vector, dat
 - `crates/`: reusable library logic without app or runtime concerns. Put heavy or optional integrations behind features, and keep third-party types out of public APIs unless that is the crate's purpose.
 - `src/lib.rs`: the root `video-analysis` facade. Keep its exports deliberate; no app logic.
 - `tests/`: cross-crate behaviour and public API tests, with small intentional fixtures. Refresh a fixture only when the requested behaviour requires it.
-- `packages/`: reusable frontend packages. `packages/*-wasm/pkg/` and `packages/video-analysis-ui/dist/` are build output (`bun run ui:build`).
+- `packages/`: reusable frontend packages. `packages/*-wasm/pkg/` and `packages/video-analysis-ui/dist/` are build output (`bun run ui:build`). The operation workbench of the `*-app` packages comes from `platform-packages`, pinned in the `catalog` of the root `package.json`.
 - `prototypes/`: runnable experiments, including the web app in `prototypes/web/video-analysis-web`. They exercise package surfaces and do not define crate architecture.
 - `references/pyscenedetect/` and `vendor/whisper.cpp/`: read-only unless the task targets them. References define expected behaviour; they are never runtime dependencies.
 - `use-case-output/`: small reviewed report snapshots only.

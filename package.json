@@ -2,10 +2,15 @@
   "name": "@moritzbrantner/video-analysis-workspace",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "packages/*",
-    "prototypes/web/*"
-  ],
+  "workspaces": {
+    "packages": [
+      "packages/*",
+      "prototypes/web/*"
+    ],
+    "catalog": {
+      "@moritzbrantner/analysis-workbench": "github:moritzbrantner/platform-packages#dd88989d4ca4244c6a7a88e73d6590c17aab5ca5"
+    }
+  },
   "scripts": {
     "dev": "bun run web:dev",
     "test": "bash -lc 'RUST_TEST_THREADS=\"${RUST_TEST_THREADS:-${TEST_MAX_WORKERS:-2}}\" cargo test --jobs \"${CARGO_BUILD_JOBS:-${TEST_MAX_WORKERS:-2}}\" --workspace --lib --tests' && bun run ui:test:unit && bun run web:test:unit && bun run web:test:api",

@@ -1,4 +1,4 @@
-import { Panel, StatCard } from "../shared/primitives";
+import { Panel, StatCard } from "@moritzbrantner/analysis-workbench/primitives";
 import { formatSeconds } from "../shared/utils";
 
 export interface MediaMetadata {

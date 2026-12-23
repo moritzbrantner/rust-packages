@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { ResultViewer } from "./ResultViewer";
-import type { SurfaceResponse } from "./types";
+import { ResultViewer } from "./index";
+import type { SurfaceResponse } from "./index";
 
 const baseResponse: SurfaceResponse = {
   operation: "analysis.summary",

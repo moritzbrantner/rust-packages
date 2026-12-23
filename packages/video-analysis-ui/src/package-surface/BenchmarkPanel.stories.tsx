@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { BenchmarkPanel } from "./BenchmarkPanel";
-import type { PackageAppConfig, SurfaceResponse } from "./types";
+import { BenchmarkPanel } from "./index";
+import type { PackageAppConfig, SurfaceResponse } from "./index";
 
 const config: PackageAppConfig = {
   library: "storybook-benchmarks",

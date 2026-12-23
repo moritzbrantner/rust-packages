@@ -90,6 +90,9 @@
     "storybook:test": "bun scripts/run-storybook-test.ts --url http://127.0.0.1:6006",
     "storybook:test:ci": "concurrently -k -s first -n storybook,test \"bun run storybook:build && bun scripts/serve-storybook-static.ts\" \"wait-on tcp:6006 && bun run storybook:test\""
   },
+  "dependencies": {
+    "@moritzbrantner/analysis-workbench": "catalog:"
+  },
   "peerDependencies": {
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0",

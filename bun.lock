@@ -396,6 +396,9 @@
     "packages/video-analysis-ui": {
       "name": "@moritzbrantner/video-analysis-ui",
       "version": "0.1.0",
+      "dependencies": {
+        "@moritzbrantner/analysis-workbench": "catalog:",
+      },
       "devDependencies": {
         "@playwright/test": "1.64.1",
         "@storybook/addon-a11y": "8.6.19",
@@ -448,6 +451,9 @@
         "vitest": "3.2.7",
       },
     },
+  },
+  "catalog": {
+    "@moritzbrantner/analysis-workbench": "github:moritzbrantner/platform-packages#dd88989d4ca4244c6a7a88e73d6590c17aab5ca5",
   },
   "packages": {
     "@acemir/cssom": ["@acemir/cssom@0.9.33", "", {}, "sha512-52IMmrBsIsDZLp/KFM+KmaMLJ8GTj113K+iFGFCoOjstZSZbsAxMJE8KYtwao7bz1LsEG810ts1m5wvkVEqPlg=="],
@@ -677,6 +683,8 @@
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
     "@mdx-js/react": ["@mdx-js/react@3.1.1", "", { "dependencies": { "@types/mdx": "^2.0.0" }, "peerDependencies": { "@types/react": ">=16", "react": ">=16" } }, "sha512-f++rKLQgUVYDAtECQ6fn/is15GkEH9+nZPM3MS0RcxVqoTfawHvDlSCH7JbMhAM6uJ32v3eXLvLmLvjGu7PTQw=="],
+
+    "@moritzbrantner/analysis-workbench": ["@moritzbrantner/analysis-workbench@github:moritzbrantner/platform-packages#dd88989", { "peerDependencies": { "react": "^19.0.0" } }, "moritzbrantner-platform-packages-dd88989", "sha512-NFlqcZU6AgsnWRKaoFfJ1VGnRuKDRW8BFS6FG6ymLpM8/mZmBSWnRq1lEcX0K+IBkWmmb2rWSQpV0aY69PMIvg=="],
 
     "@moritzbrantner/animation-core-app": ["@moritzbrantner/animation-core-app@workspace:packages/animation-core-app"],
 

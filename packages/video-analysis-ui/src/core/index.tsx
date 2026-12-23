@@ -5,7 +5,7 @@ import type {
   TimelineScene,
   VideoReport,
 } from "../types";
-import { Badge, DataTable, EmptyState, Panel, ScoreMeter, StatCard } from "../shared/primitives";
+import { Badge, DataTable, EmptyState, Panel, ScoreMeter, StatCard } from "@moritzbrantner/analysis-workbench/primitives";
 import {
   cn,
   formatNumber,

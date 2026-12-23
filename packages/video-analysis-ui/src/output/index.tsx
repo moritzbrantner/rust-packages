@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 
-import { Input, Panel } from "../shared/primitives";
+import { Input, Panel } from "@moritzbrantner/analysis-workbench/primitives";
 
 export function ReportShell({
   title = "Analysis Results",

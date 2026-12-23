@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { PackageSurfaceWorkbench } from "./index";
-import type { PackageAppConfig, PackageSurface, SurfaceRequest, SurfaceResponse } from "./types";
+import type { PackageAppConfig, PackageSurface, SurfaceRequest, SurfaceResponse } from "./index";
 
 const operations = [
   {
