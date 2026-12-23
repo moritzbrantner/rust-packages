@@ -28,7 +28,7 @@ await waitForRustServer();
 
 const viteArgs = ["x", "vite", "--host", viteHost];
 if (vitePort) {
-  viteArgs.push("--port", vitePort);
+  viteArgs.push("--port", vitePort, "--strictPort");
 }
 
 const viteServer = start(process.execPath, viteArgs, {
