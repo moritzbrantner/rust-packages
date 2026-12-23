@@ -19,34 +19,11 @@ testable, benchmarkable, and usable from frontend/package surfaces without
 letting prototypes, generated outputs, or runtime-specific concerns leak into
 core crates.
 
-## Operating Model
-
-For non-trivial work, act as a coordinator:
-
-1. Inspect the repository and current git state.
-2. Identify the smallest safe scope.
-3. Plan before editing.
-4. Use one implementation path.
-5. Run the narrowest meaningful checks.
-6. Repair relevant failures without weakening expected behavior.
-7. Commit every intended change.
-
-Always check git state before and after edits:
-
-```bash
-git status --short --branch
-```
-
-Prefer exact search before broad reading:
-
-```bash
-rg --files | sed -n '1,200p'
-rg "<symbol-or-text>" crates packages prototypes tests scripts docs
-cargo metadata --no-deps
-```
+## Working Here
 
 Use `cargo metadata --no-deps` whenever workspace membership, crate boundaries,
-features, or dependency relationships matter.
+features, or dependency relationships matter. Repair relevant check failures
+without weakening expected behavior, and commit every intended change.
 
 ## Domain context
 
@@ -168,8 +145,8 @@ Use `scripts/check.sh` before full release-oriented handoff or when the task
 needs external-tool coverage.
 
 For big changes, run `scripts/check-preflight.sh` and store exact-head local
-verification evidence before handoff. GitHub Actions state is informational and
-is not a readiness gate.
+verification evidence before handoff. The hosted `merge-ready` check must pass
+before merge.
 
 Benchmark checks belong to `bun run bench`, `performance-ci`, or explicit
 benchmark commands. Do not add benchmarks to the default fast local gate unless
@@ -358,7 +335,7 @@ When dependency conflicts appear, prefer this order:
 4. small internal reimplementation
 5. larger architecture change
 
-Use a dependency-mapping subagent before choosing options 3-5.
+Map what depends on the affected crate before choosing options 3-5.
 
 ## Benchmark And Reference Policy
 
