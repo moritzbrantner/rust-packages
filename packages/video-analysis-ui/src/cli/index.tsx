@@ -1,4 +1,4 @@
-import { Badge, EmptyState, Panel } from "../shared/primitives";
+import { Badge, EmptyState, Panel } from "@moritzbrantner/analysis-workbench/primitives";
 
 export interface CliRun {
   command: string;

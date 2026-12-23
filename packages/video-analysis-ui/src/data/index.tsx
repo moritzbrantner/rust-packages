@@ -1,5 +1,5 @@
 import type { DataBucketReport, StreamBucketReport } from "../types";
-import { DataTable, EmptyState, Panel, StatCard } from "../shared/primitives";
+import { DataTable, EmptyState, Panel, StatCard } from "@moritzbrantner/analysis-workbench/primitives";
 import { formatBytes, formatNumber, ratioPercent } from "../shared/utils";
 
 export function DataBucketOverview({ buckets }: { buckets: DataBucketReport[] }) {

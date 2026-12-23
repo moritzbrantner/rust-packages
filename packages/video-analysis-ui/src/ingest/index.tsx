@@ -1,5 +1,5 @@
 import type { AssetReport, SourceReport } from "../types";
-import { Badge, Panel } from "../shared/primitives";
+import { Badge, Panel } from "@moritzbrantner/analysis-workbench/primitives";
 
 export function SourceSummary({ source }: { source: SourceReport }) {
   return (

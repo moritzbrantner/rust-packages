@@ -1,5 +1,5 @@
 import type { Cut, DetectionResult } from "../types";
-import { DataTable, EmptyState, Panel, StatCard } from "../shared/primitives";
+import { DataTable, EmptyState, Panel, StatCard } from "@moritzbrantner/analysis-workbench/primitives";
 import { formatNumber, formatScore, formatSeconds, timestampSeconds } from "../shared/utils";
 
 export function DetectionSummary({

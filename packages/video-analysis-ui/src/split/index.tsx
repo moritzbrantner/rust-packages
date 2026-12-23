@@ -1,5 +1,5 @@
 import type { TimelineScene } from "../types";
-import { DataTable, Panel } from "../shared/primitives";
+import { DataTable, Panel } from "@moritzbrantner/analysis-workbench/primitives";
 import {
   formatSeconds,
   sceneEndFrame,

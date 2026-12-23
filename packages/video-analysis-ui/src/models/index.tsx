@@ -1,5 +1,5 @@
 import type { AnalysisObservation, CapabilityReport } from "../types";
-import { Badge, EmptyState, Panel, ScoreMeter } from "../shared/primitives";
+import { Badge, EmptyState, Panel, ScoreMeter } from "@moritzbrantner/analysis-workbench/primitives";
 import { formatNumber } from "../shared/utils";
 
 export function CapabilityPanel({ capabilities }: { capabilities: CapabilityReport }) {

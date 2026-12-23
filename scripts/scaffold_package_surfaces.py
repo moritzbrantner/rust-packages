@@ -1284,23 +1284,13 @@ def app_vite_config(name: str) -> str:
     base_name = companion_package_base_name(name)
     wasm_package = public_npm_package_name(f"{base_name}-wasm")
     return f"""import react from "@vitejs/plugin-react";
-import {{ fileURLToPath }} from "node:url";
 import {{ defineConfig }} from "vite";
-
-const uiSourceRoot = fileURLToPath(new URL("../video-analysis-ui/src", import.meta.url));
 
 export default defineConfig({{
   optimizeDeps: {{
     exclude: ["{wasm_package}"],
   }},
   plugins: [react()],
-  resolve: {{
-    alias: [
-      {{ find: /^@moritzbrantner\\/video-analysis-ui$/, replacement: `${{uiSourceRoot}}/index.ts` }},
-      {{ find: /^@moritzbrantner\\/video-analysis-ui\\/tailwind-content$/, replacement: `${{uiSourceRoot}}/tailwind-content.ts` }},
-      {{ find: /^@moritzbrantner\\/video-analysis-ui\\/([^/]+)$/, replacement: `${{uiSourceRoot}}/$1/index.tsx` }},
-    ],
-  }},
 }});
 """
 
@@ -1319,7 +1309,7 @@ def app_tailwind_config() -> str:
     return """import type { Config } from "tailwindcss";
 
 export default {
-  content: ["./index.html", "./src/**/*.{ts,tsx}", "../video-analysis-ui/src/**/*.{ts,tsx}"],
+  content: ["./index.html", "./src/**/*.{ts,tsx}", "../video-analysis-ui/src/**/*.{ts,tsx}", "../video-analysis-ui/node_modules/@moritzbrantner/analysis-workbench/dist/**/*.js"],
   theme: {
     extend: {},
   },

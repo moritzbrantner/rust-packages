@@ -5,7 +5,7 @@ import { SourceSummary, AssetSummary } from "../ingest";
 import { CapabilityPanel, ModelObservationGrid } from "../models";
 import { ReportShell } from "../output";
 import { SplitPlanTable } from "../split";
-import { Panel, EmptyState } from "../shared/primitives";
+import { Panel, EmptyState } from "@moritzbrantner/analysis-workbench/primitives";
 import { formatNumber, formatSeconds } from "../shared/utils";
 
 export function YoutubeVideoReportView({ report }: { report: YoutubeVideoReport }) {
