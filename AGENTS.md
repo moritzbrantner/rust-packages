@@ -1,411 +1,55 @@
-# Agent Instructions
+# Agent instructions
 
-## Project Purpose
+Rust-first multimodal analysis workspace (video, audio, image, text, vector, data, math, animation, 3D, ComfyUI interoperability). The Rust crates must stay composable, testable and usable from the frontend packages; prototypes, generated output and runtime concerns must not leak into core crates. Read `CONTEXT.md` and the decisions in `docs/adr/` before domain work ([domain context](docs/agents/domain.md)).
 
-This repository is a Rust-first multimodal analysis workspace for video, audio,
-image, text, vector, data, math, animation, 3D, and ComfyUI interoperability.
+## Where code belongs
 
-It contains:
+- `crates/`: reusable library logic without app or runtime concerns. Put heavy or optional integrations behind features, and keep third-party types out of public APIs unless that is the crate's purpose.
+- `src/lib.rs`: the root `video-analysis` facade. Keep its exports deliberate; no app logic.
+- `tests/`: cross-crate behaviour and public API tests, with small intentional fixtures. Refresh a fixture only when the requested behaviour requires it.
+- `packages/`: reusable frontend packages. `packages/*-wasm/pkg/` and `packages/video-analysis-ui/dist/` are build output (`bun run ui:build`).
+- `prototypes/`: runnable experiments, including the web app in `prototypes/web/video-analysis-web`. They exercise package surfaces and do not define crate architecture.
+- `references/pyscenedetect/` and `vendor/whisper.cpp/`: read-only unless the task targets them. References define expected behaviour; they are never runtime dependencies.
+- `use-case-output/`: small reviewed report snapshots only.
 
-* reusable Rust crates under `crates/`
-* a root Rust facade crate in `src/lib.rs`
-* workspace integration and public API tests under `tests/`
-* Bun-managed TypeScript packages under `packages/`
-* a Vite prototype app under `prototypes/web/video-analysis-web`
-* vendored/reference projects used to compare behavior
+Check workspace membership, features and dependencies with `cargo metadata --no-deps`.
 
-The main engineering goal is to keep the Rust crate surfaces composable,
-testable, benchmarkable, and usable from frontend/package surfaces without
-letting prototypes, generated outputs, or runtime-specific concerns leak into
-core crates.
+## Checks
 
-## Working Here
+Setup: `rustup target add wasm32-unknown-unknown`, `cargo install wasm-pack --locked --version 0.14.0`, `bun install`.
 
-Use `cargo metadata --no-deps` whenever workspace membership, crate boundaries,
-features, or dependency relationships matter. Repair relevant check failures
-without weakening expected behavior, and commit every intended change.
+Run the narrowest check that proves the change, and repair failures without weakening expected behaviour.
 
-## Domain context
+| Change | Check |
+| --- | --- |
+| One crate | `cargo check -p <crate>` and `cargo test -p <crate>`; more when a public API or shared utility changes |
+| Workspace dependencies or features | `cargo check --workspace`, `bun run lint`, then `python3 scripts/generate_dependency_chart.py` |
+| Frontend package | that package's checks, then `bun run test` and `bun run lint` |
+| WASM | the Rust crate, its wasm-pack build and the packages that use it |
+| Routing, bundling, browser behaviour, large or cross-surface change | `scripts/check-preflight.sh` |
+| Repository boundaries or release tooling | the [repository split checks](CONTRIBUTING.md#repository-split-checks) |
+| Documentation only | `bun run snapshot:check` when a generated snapshot is involved |
+| Release handoff or external tools | `scripts/check.sh` |
 
-See [docs/agents/domain.md](docs/agents/domain.md). Domain context starts with
-`CONTEXT.md` and the ADRs under `docs/adr/`.
+- `scripts/check-fast.sh` is the changed-aware gate for daily work. It skips browser tests, production builds and benchmarks; widen it with `CHECK_FAST_SCOPE=workspace`, `CHECK_FAST_FRONTEND=all` or `CHECK_FAST_PROGRESS=all`.
+- `scripts/check-e2e.sh` needs local tools from `scripts/setup_e2e_external_tools.sh fast`. `scripts/check-e2e-slow.sh` is for dedicated radiance/Nerfstudio runners. Features named `external-tests` need real tools, models or network access.
+- Benchmarks run only through `bun run bench` or `performance-ci`. Do not add them, large media or models to the default gate.
+- For large changes, store the preflight evidence for the exact head before handoff. The hosted `merge-ready` check must pass before merge.
 
-## Ownership Boundaries
+## Generated files
 
-### Rust
+Do not edit or commit build output, caches, reports or local app data. `bun run hygiene:generated` finds tracked ones; its exceptions are in `scripts/generated_artifacts.allow`. Reviewed documentation snapshots are listed in `scripts/generated_snapshots.allow` and must pass `bun run snapshot:check`.
 
-* `crates/`: reusable Rust crates.
+## Dependencies
 
-  * Keep library logic composable.
-  * Avoid app/runtime concerns in core crates.
-  * Prefer clear feature gates over unconditional heavy dependencies.
-  * Avoid exposing third-party dependency types in public APIs unless intentional.
+Look for an existing crate or package first. Declare shared Rust dependencies at workspace level, avoid duplicate versions, and say why a new heavy dependency is needed. Resolve a conflict in this order: adapter boundary, feature gate, replacement, small internal implementation, larger architecture change. Map what depends on the crate before the last three. Do not add a frontend dependency to a package only for a prototype's convenience.
 
-* `src/lib.rs`: root `video-analysis` facade crate.
+## Handoff and release
 
-  * Keep facade exports deliberate.
-  * Do not turn the facade into a dumping ground for app logic.
-
-* `tests/`: workspace integration and public API smoke tests.
-
-  * Use for cross-crate behavior and public API verification.
-  * Keep fixtures small and intentional.
-
-### Frontend And Packages
-
-* `packages/`: reusable frontend packages.
-
-  * Build outputs are not checked in.
-  * Regenerate `packages/video-analysis-ui/dist/` with `bun run ui:build`.
-
-* `packages/*-wasm/`: WASM packages generated through `wasm-pack`.
-
-  * `packages/*-wasm/pkg/` is generated output.
-  * Regenerate through the package build flow.
-
-* `prototypes/`: runnable experiments and local app surfaces.
-
-  * The web app lives in `prototypes/web/video-analysis-web`.
-  * Prototype code may exercise package surfaces but should not define core crate architecture.
-
-### References And Vendor Trees
-
-* `references/pyscenedetect/`: vendored upstream behavior reference.
-
-  * Treat as read-only unless the task explicitly asks to sync or document it.
-
-* `vendor/whisper.cpp/`: vendored runtime source.
-
-  * Treat as read-only unless the task explicitly targets the vendor tree.
-
-### Data, Fixtures, And Outputs
-
-* `use-case-output/`: small reviewed report snapshots only.
-
-  * Large generated media outputs are local artifacts and ignored.
-
-* `tests/fixtures/`: checked-in fixtures.
-
-  * Keep fixtures small and intentional.
-  * Do not refresh fixtures unless the requested behavior requires it.
-
-## Commands
-
-### Install Prerequisites
-
-```bash
-rustup target add wasm32-unknown-unknown
-cargo install wasm-pack --locked --version 0.14.0
-bun install
-```
-
-### Standard Root Commands
-
-```bash
-bun run dev              # start the Vite prototype app
-bun run test             # fastest meaningful Rust + frontend unit/API tests
-bun run lint             # clippy and TypeScript type checks
-bun run format           # write Rust formatting changes
-bun run format:check     # check Rust formatting without mutation
-bun run build            # Rust workspace build plus UI/web production builds
-bun run preflight        # broad local CI/preflight mirror
-bun run verify           # full local baseline: scripts/check.sh
-bun run hygiene          # lightweight repo status and ignore audit
-bun run hygiene:generated # fail on tracked generated/local artifacts
-bun run snapshot:check   # verify reviewed generated docs are fresh
-```
-
-### Lower-Level Checks
-
-```bash
-scripts/check-fast.sh
-scripts/check-preflight.sh
-scripts/check.sh
-scripts/check_e2e_external_tools.sh
-cargo doc --workspace --no-deps
-```
-
-Use `scripts/check-fast.sh` as the normal changed-aware local iteration gate.
-
-Repository capability boundaries and future release plans are checked with:
-
-```bash
-python3 scripts/generate_repository_split_inventory.py --check
-python3 scripts/check_repository_boundaries.py --check
-python3 scripts/check_release_plan.py --check docs/repository-split/release-plan.example.json
-python3 scripts/release_preflight.py --check docs/repository-split/release-plan.example.json --print-order
-```
-
-The release preflight validates and prints order only; it never publishes.
-
-Use `scripts/check-preflight.sh` before PR/release-oriented handoff or when
-touching UI routing, builds, e2e behavior, or cross-surface integration.
-
-Use `scripts/check.sh` before full release-oriented handoff or when the task
-needs external-tool coverage.
-
-For big changes, run `scripts/check-preflight.sh` and store exact-head local
-verification evidence before handoff. The hosted `merge-ready` check must pass
-before merge.
-
-Benchmark checks belong to `bun run bench`, `performance-ci`, or explicit
-benchmark commands. Do not add benchmarks to the default fast local gate unless
-the task explicitly asks for it.
-
-Release and publish work is authorized only by an exact release issue and
-validated manifest. Use:
-
-```bash
-docs/RELEASE_CHECKLIST.md
-docs/AGENT_DRIVEN_RELEASES.md
-```
-
-Agents may automate or publish only the exact packages and versions authorized
-by that release contract.
-
-## Check Selection
-
-Prefer the narrowest check that proves the changed surface.
-
-### Rust crate-only changes
-
-Start with:
-
-```bash
-cargo check -p <crate>
-cargo test -p <crate>
-```
-
-Then run broader checks if the change affects public APIs, shared utilities, or
-workspace-level behavior.
-
-### Workspace dependency or feature changes
-
-Use:
-
-```bash
-cargo metadata --no-deps
-cargo check --workspace
-bun run lint
-```
-
-Also regenerate dependency docs if crate membership or internal dependencies
-changed.
-
-### Frontend/package changes
-
-Use the relevant package checks first, then:
-
-```bash
-bun run test
-bun run lint
-```
-
-Run production builds only when the change affects bundling, routing, generated
-package output, or release readiness.
-
-### WASM changes
-
-Check the Rust crate, the wasm-pack flow, and any package surface depending on
-the generated WASM package.
-
-### UI prototype changes
-
-Use the Vite/prototype checks. Run preflight when routing, build behavior, or
-browser behavior changes.
-
-### Documentation-only changes
-
-Run only formatting, link/snapshot checks, or docs generation when relevant.
-Do not run expensive build/test suites for pure documentation edits unless the
-docs include generated snapshots or command examples that must be verified.
-
-## Generated And Local Files
-
-Do not manually edit generated or local-only directories:
-
-* `target/`
-* `.cargo-target/`
-* `node_modules/`
-* `.external-test-tools/`
-* `.audio-tools/`
-* `.model-runtime/`
-* `.test-corpora/`
-* `coverage/`
-* Playwright reports
-* test-result folders
-
-Build outputs are not checked in. This includes:
-
-* `packages/video-analysis-ui/dist/`
-* `packages/*-wasm/pkg/`
-* `prototypes/web/video-analysis-web/dist/`
-
-Generated local app data such as this is regenerated by dev/build scripts and
-ignored:
-
-```text
-prototypes/web/video-analysis-web/public/workspace-architecture.json
-```
-
-Reviewed generated documentation snapshots must pass:
-
-```bash
-bun run snapshot:check
-```
-
-The allowlist lives in:
-
-```text
-scripts/generated_snapshots.allow
-```
-
-Generated/local artifact exceptions live in:
-
-```text
-scripts/generated_artifacts.allow
-```
-
-Regenerate dependency docs after workspace crate membership or internal
-dependency changes:
-
-```bash
-python3 scripts/generate_dependency_chart.py
-```
-
-## Expensive Or Opt-In Work
-
-`scripts/check-fast.sh` is the normal changed-aware local iteration gate. It
-intentionally skips browser e2e, production web builds, and benchmarks.
-
-Force broader checks with:
-
-```bash
-CHECK_FAST_SCOPE=workspace
-CHECK_FAST_FRONTEND=all
-CHECK_FAST_PROGRESS=all
-```
-
-`scripts/check-preflight.sh` is the broad local CI/preflight mirror. Run it
-before PR/release-oriented handoff or when touching UI routing, build, e2e, or
-cross-surface behavior.
-
-`scripts/check.sh` includes external-tool coverage. Run it before full
-release-oriented handoff or when the task needs those checks.
-
-`scripts/check-e2e.sh` requires local external tools. Run setup only when the
-task needs those checks:
-
-```bash
-scripts/setup_e2e_external_tools.sh fast
-```
-
-`scripts/check-e2e-slow.sh` is reserved for dedicated radiance/Nerfstudio
-runners.
-
-Feature flags named `external-tests` require real tools, models, or network
-access and are outside the default contributor gate.
-
-## Dependency Policy
-
-Before adding a dependency, check whether an existing crate or package already
-solves the problem.
-
-For Rust dependencies:
-
-* prefer workspace-level dependency declarations when shared
-* avoid duplicate versions unless unavoidable
-* avoid exposing third-party types in public APIs unless that is the crate's purpose
-* document why new heavy dependencies are needed
-* feature-gate optional integrations
-* keep core crates independent from app/runtime dependencies
-
-For TypeScript dependencies:
-
-* avoid adding frontend dependencies for prototype-only convenience unless they
-  belong to the package surface
-* keep generated package outputs out of source control
-* verify type-checking and build behavior when package exports change
-
-When dependency conflicts appear, prefer this order:
-
-1. adapter boundary
-2. feature-gating
-3. dependency replacement
-4. small internal reimplementation
-5. larger architecture change
-
-Map what depends on the affected crate before choosing options 3-5.
-
-## Benchmark And Reference Policy
-
-Benchmarks and reference projects should support crate quality without bloating
-core crate APIs.
-
-* Keep benchmark harnesses separate from core library logic.
-* Keep reference implementations read-only unless explicitly updating them.
-* Use references to define expected behavior, not as runtime dependencies.
-* Do not require large media, models, or external tools for the default local gate.
-* Put expensive or external benchmark runs behind explicit commands.
-
-When comparing with reference implementations, report:
-
-* behavior being compared
-* input fixture or scenario
-* relevant upstream behavior
-* local behavior
-* gaps or deliberate differences
-
-## PR-Sized Change Policy
-
-Prefer small, reviewable changes.
-
-Split work when it combines:
-
-* dependency changes plus behavior changes
-* public API changes plus UI integration
-* benchmark infrastructure plus algorithm changes
-* generated snapshots plus unrelated code edits
-* multiple crates with independent purposes
-* refactoring plus feature work
-
-At handoff, recommend a PR split if the diff is too broad.
-
-A good handoff includes:
-
-* changed files
-* why they changed
-* commands run
-* passing/failing checks
-* risks
-* follow-up PRs
-
-## Crate Surface Audit Protocol
-
-When the user says:
-
-```text
-Apply the Crate Surface Audit Protocol to <crate-name>
-```
-
-follow:
-
-```text
-docs/CRATE_SURFACE_AUDIT_PROTOCOL.md
-```
-
-Rules:
-
-* audit one crate at a time
-* verify every package-surface operation
-* make the primary workflow the default UI path
-* move inspection/debug helpers into a Debug operation tab
-* update tests and docs
-* avoid broad unrelated refactors
-* finish with a crate-specific summary and follow-up list
-
-Keep one implementation path responsible for edits. Read-only investigation or
-review may be used when it materially reduces risk.
+- Keep pull requests to one purpose. Split dependency changes from behaviour, public API from UI integration, and refactoring from features.
+- When comparing with a reference implementation, report the input, the behaviour on both sides, and the gaps or deliberate differences.
+- Publish only the exact packages and versions a release issue and validated manifest authorize: [release checklist](docs/RELEASE_CHECKLIST.md), [agent-driven releases](docs/AGENT_DRIVEN_RELEASES.md). `scripts/release_preflight.py` validates and prints the order; it never publishes.
+- "Apply the Crate Surface Audit Protocol to `<crate>`" means [this protocol](docs/CRATE_SURFACE_AUDIT_PROTOCOL.md), one crate at a time.
 
 ## Shared conventions
 
