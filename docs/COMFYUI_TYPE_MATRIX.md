@@ -8,10 +8,10 @@ onto workspace crates. It combines:
   and [Nodes](https://docs.comfy.org/development/core-concepts/nodes)
 - Current workspace contracts in
   [API_CONTRACTS.md](API_CONTRACTS.md)
-  and [src/lib.rs](/home/moenarch/moritzbrantner/rust-packages/src/lib.rs)
+  and [src/lib.rs](../src/lib.rs)
 - Current local ComfyUI usage in
-  [image-analysis-comfyui](/home/moenarch/moritzbrantner/rust-packages/crates/image/image-analysis-comfyui/src/lib.rs)
-  and [comfyui-workflow.json](/home/moenarch/moritzbrantner/rust-packages/tests/fixtures/comfyui-workflow.json)
+  [image-analysis-comfyui](../crates/image/image-analysis-comfyui/src/lib.rs)
+  and [comfyui-workflow.json](../tests/fixtures/comfyui-workflow.json)
 
 ## Matrix
 
