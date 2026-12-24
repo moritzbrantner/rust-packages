@@ -47,7 +47,7 @@
     "web:test:e2e": "bun run --cwd prototypes/web/video-analysis-web test:e2e"
   },
   "devDependencies": {
-    "oxlint": "1.90.0",
-    "oxlint-tsgolint": "7.0.2005"
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000"
   }
 }
